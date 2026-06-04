@@ -1,0 +1,144 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  </head>
+  <body>
+    <div id="root">
+      <nav
+        :class="[theme === 'light' ? 'bg-gray-100 text-black' : 'bg-gray-500 text-white', 'flex w-full bg-gray-200 h-20 justify-end items-center px-10']"
+      >
+        <ul class="flex flex-row gap-7">
+          <li
+            v-for="(link,index) in pages"
+            class="flex flex-row gap-7"
+            :key="index"
+          >
+            <a
+              class="p-2 rounded-full"
+              :class="{'bg-red-200':index === activePage}"
+              :href="link.url"
+              @click.prevent="activePage = index"
+              >{{link.text}}</a
+            >
+          </li>
+        </ul>
+      </nav>
+      <p v-show="vShow">Show directive</p>
+      <p v-if="toggleIf">print naveen if if executes</p>
+      <p v-else-if="toggleElseIf">print naveen if else if executes</p>
+      <p v-else>print naveen if else executes</p>
+      <div v-if="type === 'A'">A</div>
+      <div v-else-if="type === 'B'">B</div>
+      <div v-else-if="type === 'C'">C</div>
+      <div v-else>Not A/B/C</div>
+      <page-viewer
+        :pages="pages"
+        :theme="theme"
+        :active-page="activePage"
+        :theme-computed="themeComputed"
+        :handle-toggle="handleToggle"
+      ></page-viewer>
+    </div>
+    <script>
+      const app = Vue.createApp({
+        data() {
+          return {
+            pages: [
+              {
+                text: "Home",
+                Title: "Home Page",
+                url: "Home.html",
+                description: "Home Page Data",
+              },
+              {
+                text: "About Us",
+                Title: "About Page Title",
+                url: "aboutUs.html",
+                description: "About Page Data",
+              },
+              {
+                text: "Contact Us",
+                Title: "Contact Us Title",
+                url: "contactUs.html",
+                description: "Contact Us Page  Data",
+              },
+            ],
+            toggleIf: false,
+            vShow: false,
+            toggleElseIf: false,
+            type: "A",
+            activePage: 0,
+            count: 0,
+            theme: "light",
+            pageTitle: "Home Page",
+          };
+        },
+        methods: {
+          handleToggle() {
+            // console.log("clicked");
+            if (this.theme === "light") {
+              this.theme = "dark";
+            } else {
+              this.theme = "light";
+            }
+          },
+        },
+        mounted() {
+          //   console.log("theme", this.theme);
+        },
+        watch: {
+          theme(newValue, oldValue) {
+            // console.log("Theme changed from", oldValue, "to", newValue);
+            // Additional actions you want to perform when theme changes
+          },
+          activePage(newVal, oldVal) {
+            // console.log("activePage", newVal);
+          },
+        },
+        computed: {
+          themeComputed() {
+            return this.theme === "light" ? "dark" : "light";
+          },
+        },
+      });
+
+      app.component("page-viewer", {
+        data() {
+          return {
+            innerText: "Inner text in page-viewer comp",
+          };
+        },
+        updated() {
+          console.log("Inner page -view Component rendered - updated");
+        },
+
+        mounted() {
+          console.log("inner page-viewer comp - mounted");
+        },
+        props: [
+          "pages",
+          "theme",
+          "activePage",
+          "themeComputed",
+          "handleToggle",
+        ],
+        template: `
+        <div>
+            <p>{{innerText}}</p>
+            <h1>{{pages[activePage].Title}}</h1>
+        <p>{{pages[activePage].description}}</p>
+        <button class="bg-red-100 w-16 h-10" @click="handleToggle()">
+          {{theme === "light" ? "dark" : "light"}}
+        </button>
+        <button>{{themeComputed}}</button>
+      </div>
+        `,
+      });
+      app.mount("#root");
+    </script>
+  </body>
+</html>
